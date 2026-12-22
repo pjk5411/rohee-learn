@@ -83,10 +83,13 @@
 
   /* 결과 카드용 작은 그림: 앞에서 본 벽과 그림자 */
   const mini = (lampX) => {
-    const s = 0.34, sr = shadowR(lampX) * s;
-    return `<svg viewBox="0 0 150 120" style="width:150px;height:auto;display:inline-block;vertical-align:middle">
-      <rect x="5" y="5" width="140" height="110" rx="8" fill="#e9e2d0" stroke="#d9cfc0" stroke-width="3"/>
-      <polygon points="${starPts(75, 60, sr)}" fill="#2b2a33"/></svg>`;
+    const k = 0.42, sr = shadowR(lampX) * k, c = CELL * k, lines = [];
+    for (let y = 8 + c; y < 152; y += c) lines.push(`<line x1="6" y1="${y.toFixed(1)}" x2="194" y2="${y.toFixed(1)}"/>`);
+    for (let x = 6 + c; x < 194; x += c) lines.push(`<line x1="${x.toFixed(1)}" y1="6" x2="${x.toFixed(1)}" y2="154"/>`);
+    return `<svg viewBox="0 0 200 160" style="width:min(200px,100%);height:auto;display:block">
+      <rect x="4" y="4" width="192" height="152" rx="10" fill="#fff3b8" stroke="#d9cfc0" stroke-width="3"/>
+      <g stroke="#e3d6b0" stroke-width="1">${lines.join('')}</g>
+      <polygon points="${starPts(100, 80, sr)}" fill="#2b2a33"/></svg>`;
   };
 
   /* 예상 보기 그림 (정답 단서 없음): 바깥으로·안으로 화살표, 그대로는 점선 테두리 */
@@ -123,12 +126,14 @@
     },
     lab: {
       q: '손전등을 옮기고 불을 켜 봐요',
-      how: '손전등을 끌거나 바닥의 번호를 눌러 자리를 정하고, 불 켜기를 눌러요. 가까이도, 멀리도 해 봐요.',
+      how: '손전등 자리를 고르고 불 켜기를 눌러요. 가까이도, 멀리도 해 봐요.',
       mount(el, api) {
         let slot = 0, on = false;
         const tried = new Set();
-        el.innerHTML = `<div id="shScene"></div>`;
+        el.innerHTML = `<div id="shScene"></div>
+          <div class="slotbtns"><span class="sub">손전등 자리</span>${SLOTS.map((_, i) => `<button class="slotbtn" data-sb="${i}">${i + 1}</button>`).join('')}</div>`;
         const host = $('#shScene', el);
+        $$('[data-sb]', el).forEach(b => b.onclick = () => move(+b.dataset.sb));
         const btn = api.action('불 켜기', () => toggle());
         const msg = { t: '', set textContent(t) { this.t = t; api.msg(t); }, get textContent() { return this.t; } };
         const draw = () => {
@@ -138,6 +143,7 @@
           const lamp = $('.lamp', svg); lamp.style.cursor = 'grab'; lamp.style.touchAction = 'none';
           lamp.addEventListener('pointerdown', e => startDrag(e, svg));
           btn.label(on ? '불 끄기' : '불 켜기');
+          $$('[data-sb]', el).forEach(b => b.classList.toggle('on', +b.dataset.sb === slot));
         };
         const move = i => {
           if (i === slot) return;
@@ -161,7 +167,7 @@
           if (tried.has(slot)) { msg.textContent = '이미 해 본 자리예요. 다른 자리로 옮겨 봐요.'; api.say(msg.textContent); return; }
           tried.add(slot);
           const x = SLOTS[slot];
-          api.result({ key: 'slot' + (slot + 1), text: `손전등 ${slot + 1}번 자리: 그림자 키 ${cells(x)}칸`, art: mini(x) });
+          api.result({ key: 'slot' + (slot + 1), text: `${slot + 1}번 자리 · 그림자 키 ${cells(x)}칸`, art: mini(x) });
           const t = [...tried];
           if (t.length >= 2 && Math.max(...t) - Math.min(...t) >= 2) { api.ready(); msg.textContent = '쌓인 결과를 비교해 봐요.'; }
           else msg.textContent = t.length === 1 ? '이번엔 다른 자리로 옮겨서 해 봐요.' : '조금 더 멀리 떨어진 자리도 해 봐요.';

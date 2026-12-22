@@ -23,9 +23,9 @@ const ev = (el, type, x = 0) => el.dispatchEvent(new w.MouseEvent(type, { bubble
   $('[data-lab-act]').click();
   ok(darkStar() === 1 && w.document.querySelectorAll('#labResults .result').length === 1, '불 켜면 그림자와 결과 1개');
   ok($('[data-go]').disabled, '한 자리만 해서는 아직 못 넘어감');
-  ev($$('.slot')[1], 'pointerup'); ok(darkStar() === 0, '자리를 옮기면 불이 꺼짐');
+  $$('[data-sb]')[1].click(); ok(darkStar() === 0, '자리를 옮기면 불이 꺼짐');
   $('[data-lab-act]').click(); ok($('[data-go]').disabled && w.document.querySelectorAll('#labResults .result').length === 2, '붙어 있는 두 자리만으로는 부족');
-  ev($$('.slot')[3], 'pointerup'); $('[data-lab-act]').click();
+  $$('[data-sb]')[3].click(); $('[data-lab-act]').click();
   ok(!$('[data-go]').disabled && w.document.querySelectorAll('#labResults .result').length === 3, '멀리·가까이 해 보면 열림, 결과 3개 쌓임');
   $('[data-lab-act]').click(); $('[data-lab-act]').click();
   ok(w.document.querySelectorAll('#labResults .result').length === 3, '같은 자리 다시 켜도 결과는 늘지 않음');
