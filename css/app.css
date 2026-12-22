@@ -157,7 +157,8 @@ svg { display: block; width: 100%; height: auto; }
 .result svg { max-width: 100%; }
 .result svg { max-height: 90px; width: auto; }
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }
+.compare svg { max-height: 30vh; }
+@media (max-width: 560px) { .compare { gap: 10px; } .compare .card { padding: 10px; } }
 .compare .card { text-align: center; }
 .compare .card .k { color: var(--ink2); font-size: var(--fs-sm); }
 .hint { background: #fff6d8; border: 3px dashed #f0c14b; border-radius: 22px; padding: 14px 18px; font-size: var(--fs); }
