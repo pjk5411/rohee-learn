@@ -30,7 +30,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   ok(w.eval('Store.S.profiles.length') === 1, '아이 추가');
   w.eval("App.go('who')"); await tick(); w.eval('App.route()');
   click('[data-p]'); await tick(); w.eval('App.route()');
-  ok(w.document.body.textContent.includes('새 탐구를 준비하고 있어요'), '확인 전에는 잠김');
+  ok(w.document.body.textContent.includes('아빠가 내용을 확인하면 열려요'), '확인 전에는 잠김');
   w.eval("Store.S.checked = {'light-straight': Date.now()}; Store.save(); App.route()");
   ok(!!$('[data-start="test-shadow"]'), '확인 후 오늘의 궁금증');
   click('[data-start="test-shadow"]'); await tick(); w.eval('App.route()');
@@ -55,7 +55,7 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   ok(m.reviewAt > Date.now() + 2 * 864e5, '3일 뒤 다시 만나요');
   ok(w.eval('Store.d.stars') === 3, '별: 설명1 + 집에서1 + 마침1 = ' + w.eval('Store.d.stars'));
   click('[data-go]'); await tick(); w.eval('App.route()');
-  ok(w.document.body.textContent.includes('준비된 탐구를 다 했어요') || w.document.body.textContent.includes('오늘 새 탐구는 다 했어요'), '홈: 오늘 다 함');
+  ok(w.document.body.textContent.includes('새 내용을 준비하고 있어요') && w.document.body.textContent.includes('오늘의 수학') && w.document.body.textContent.includes('오늘의 궁금증'), '홈: 수학·궁금증 두 칸, 궁금증은 다 함');
   // 다시 만나요: 시간을 3일 뒤로
   w.eval("Store.d.mastery['light-straight'].reviewAt = Date.now() - 1; App.route()");
   ok(!!$('[data-review="test-shadow"]'), '다시 만나요 카드');

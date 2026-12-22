@@ -57,28 +57,29 @@ const App = {
   home() {
     const p = Store.profile, d = Store.d;
     const due = Learn.dueReviews().map(c => ACTIVITIES.find(a => a.concept === c && a.review)).filter(Boolean);
-    const next = Learn.nextActivity();
-    const canNew = Learn.canStartNew();
-    let today;
-    if (next && canNew && this.isOpen(next)) {
-      today = `<div class="kicker">오늘의 궁금증</div>
-        <div class="art" style="max-width:520px">${Engine.artOf(next.hook.art)}</div>
-        <div class="tq">${esc(next.hook.q)}</div>
-        <button class="btn sun wide" data-start="${next.id}">탐구 시작</button>`;
-      this.readText = '오늘의 궁금증. ' + next.hook.q;
-    } else if (next && canNew) {
-      today = `<div class="kicker">오늘의 궁금증</div><div style="width:90px;margin:0 auto">${Icon.lock}</div>
-        <div class="tq">새 탐구를 준비하고 있어요</div><div class="sub">아빠가 내용을 확인하면 열려요.</div>`;
-      this.readText = '새 탐구를 준비하고 있어요. 아빠가 확인하면 열려요.';
-    } else if (next) {
-      today = `<div class="kicker">오늘의 궁금증</div><div style="width:120px;margin:0 auto">${Icon.star(true)}</div>
-        <div class="tq">오늘 새 탐구는 다 했어요!</div><div class="sub">내일 새로운 궁금증이 기다려요. 했던 탐구는 다시 해 봐도 좋아요.</div>`;
-      this.readText = '오늘 새 탐구는 다 했어요! 내일 또 만나요.';
-    } else {
-      today = `<div class="kicker">오늘의 궁금증</div><div style="width:120px;margin:0 auto">${Icon.bulb}</div>
-        <div class="tq">준비된 탐구를 다 했어요!</div><div class="sub">새 탐구가 곧 더해져요.</div>`;
-      this.readText = '준비된 탐구를 다 했어요!';
-    }
+    const reads = [];
+    const todayCard = subject => {
+      const label = SUBJECTS[subject].name, next = Learn.nextActivity(subject), canNew = Learn.canStartNew(subject);
+      const icon = subject === 'math' ? Icon.math : Icon.bulb;
+      let body;
+      if (next && canNew && this.isOpen(next)) {
+        body = `<div class="art">${Engine.artOf(next.hook.art)}</div><div class="tq">${esc(next.hook.q)}</div>
+          <button class="btn ${subject === 'math' ? 'leaf' : 'sun'} wide" data-start="${next.id}">시작</button>`;
+        reads.push(label + '. ' + next.hook.q);
+      } else if (next && canNew) {
+        body = `<div style="width:80px;margin:0 auto">${Icon.lock}</div><div class="tq">준비하고 있어요</div><div class="sub">아빠가 내용을 확인하면 열려요.</div>`;
+        reads.push(label + '는 아빠가 확인하면 열려요.');
+      } else if (next) {
+        body = `<div style="width:100px;margin:0 auto">${Icon.star(true)}</div><div class="tq">오늘은 다 했어요!</div><div class="sub">내일 또 만나요.</div>`;
+        reads.push(label + '는 오늘 다 했어요!');
+      } else {
+        body = `<div style="width:100px;margin:0 auto">${icon}</div><div class="tq">새 내용을 준비하고 있어요</div>`;
+        reads.push(label + '는 새 내용을 준비하고 있어요.');
+      }
+      return `<div class="card today ${subject}"><div class="kicker">${label}</div>${body}</div>`;
+    };
+    const today = todayCard('math') + todayCard('science');
+    this.readText = reads.join(' ');
     const done = [...new Set(d.runs.map(r => r.activity))].map(id => ACTIVITIES.find(a => a.id === id)).filter(Boolean);
     const tiles = [
       ...due.map(a => `<button class="card tile review" data-review="${a.id}"><span class="ic">${Icon.review}</span><span class="tx">다시 만나요<small>${esc(a.title)}</small></span></button>`),
@@ -94,8 +95,8 @@ const App = {
           <button class="icon-btn" data-read aria-label="읽어 주기">${Icon.speaker}</button>
           <button class="icon-btn" data-parent aria-label="부모 화면">${Icon.parent}</button>
         </div>
-        <div class="main"><div class="wrap home-grid">
-          <div class="card today">${today}</div>
+        <div class="main"><div class="wrap">
+          <div class="home-grid">${today}</div>
           <div class="side">${tiles}</div>
         </div><div class="copy">jaeverse 과학 박재국</div></div>
       </div>`;
