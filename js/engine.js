@@ -33,6 +33,8 @@ const Engine = {
     $('[data-act=read]', this.el).onclick = () => Voice.say(this.readText || '', { force: true });
   },
   speak(t) { this.readText = t; Voice.say(t); },
+  /* 새로 나온 안내·힌트가 화면 밖이면 보이게 내려 줘요 */
+  reveal(sel) { const e = $(sel, this.el); if (e && e.scrollIntoView) setTimeout(() => e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); },
   artOf(x) { return typeof x === 'function' ? x() : (x || ''); },
   render() {
     const a = this.a, st = this.st;
@@ -118,7 +120,7 @@ const Engine = {
       if (ok && same) msg = '맞아요, 예상이 맞았어요! 그런데 왜 그렇게 될까요?';
       else if (ok) msg = '맞아요, 달랐어요. 예상과 다른 결과가 나왔을 때가 새로 알게 되는 순간이에요.';
       else msg = '한 번 더 볼까요? 두 그림을 나란히 놓고 비교해 봐요.';
-      $('#cmpMsg', this.el).innerHTML = `<div class="${ok ? 'idea' : 'hint'}">${esc(msg)}</div>`;
+      $('#cmpMsg', this.el).innerHTML = `<div class="${ok ? 'idea' : 'hint'}">${esc(msg)}</div>`; this.reveal('#cmpMsg');
       if (ok) { Sfx.ok(); st.compared = true; done(); } else { Sfx.hmm(); }
       Voice.say(msg);
     });
@@ -138,7 +140,7 @@ const Engine = {
     showHints();
     $('[data-hint]', this.el).onclick = () => {
       if (st.hints >= e.hints.length) { toast('힌트를 다 봤어요. 이제 내 말로 말해 봐요.'); return; }
-      st.hints++; showHints(); Sfx.tap(); Voice.say(e.hints[st.hints - 1]);
+      st.hints++; showHints(); this.reveal('#hintBox .hint:last-child'); Sfx.tap(); Voice.say(e.hints[st.hints - 1]);
       Learn.log({ type: 'hint', concept: a.concept, activity: a.id, value: 'explain-' + st.hints });
       if (st.hints >= e.hints.length) $('[data-hint]', this.el).disabled = true;
     };
@@ -147,7 +149,7 @@ const Engine = {
       st.explained = true; st.stars++;
       Learn.log({ type: 'explain', concept: a.concept, activity: a.id, value: how, audio: audio || null, ms: ms || 0, hints: st.hints });
       Sfx.star();
-      $('#ideaBox', this.el).innerHTML = `<div class="idea"><b>핵심 생각</b><br>${esc(e.idea)}</div>`;
+      $('#ideaBox', this.el).innerHTML = `<div class="idea"><b>핵심 생각</b><br>${esc(e.idea)}</div>`; this.reveal('#ideaBox');
       Voice.say('잘했어요. 핵심 생각을 들어 봐요. ' + e.idea);
       $('.bottom', this.el).innerHTML = `<button class="btn wide" data-go>다음</button>`;
       $('[data-go]', this.el).onclick = () => this.next();
@@ -184,14 +186,14 @@ const Engine = {
         st.tRight = true; b.classList.add('right'); Sfx.ok();
         if (st.tTries === 1) st.stars++;
         Learn.log({ type: 'transfer', concept: a.concept, activity: a.id, correct: true, firstTry: st.tTries === 1, hinted: st.tTries > 1 });
-        $('#tMsg', this.el).innerHTML = `<div class="idea">${esc(t.why)}</div>`;
+        $('#tMsg', this.el).innerHTML = `<div class="idea">${esc(t.why)}</div>`; this.reveal('#tMsg');
         Voice.say('맞아요! ' + t.why);
         $('.bottom', this.el).innerHTML = `<button class="btn wide" data-go>다음</button>`;
         $('[data-go]', this.el).onclick = () => this.next();
       } else {
         b.classList.add('wrong'); b.disabled = true; Sfx.hmm();
         Learn.log({ type: 'transfer', concept: a.concept, activity: a.id, correct: false, value: b.dataset.c });
-        $('#tMsg', this.el).innerHTML = `<div class="hint">${esc(t.hint)}</div>`;
+        $('#tMsg', this.el).innerHTML = `<div class="hint">${esc(t.hint)}</div>`; this.reveal('#tMsg');
         Voice.say(t.hint);
       }
     });
@@ -248,7 +250,7 @@ const Engine = {
       $$('[data-c]', el).forEach(x => x.classList.add(x.dataset.c === r.answer ? 'right' : 'wrong'));
       if (ok) { Store.d.stars += 1; Store.save(); }
       const msg = ok ? '기억하고 있었네요! ' + r.why : '괜찮아요. ' + r.why + ' 내일 한 번 더 만나요.';
-      $('#rMsg', el).innerHTML = `<div class="${ok ? 'idea' : 'hint'}">${esc(msg)}</div>`;
+      $('#rMsg', el).innerHTML = `<div class="${ok ? 'idea' : 'hint'}">${esc(msg)}</div>`; const rm = $('#rMsg', el); if (rm.scrollIntoView) setTimeout(() => rm.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30);
       ok ? Sfx.star() : Sfx.hmm(); Voice.say(msg);
       $('.bottom', el).innerHTML = `<button class="btn sun wide" data-go>처음으로</button>`;
       $('[data-go]', el).onclick = () => App.go('home');
