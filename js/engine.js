@@ -65,18 +65,29 @@ const Engine = {
 
   r_lab(a, st) {
     this.shell(esc(a.lab.q || '직접 해 봐요'), `<div class="sub">${esc(a.lab.how || '')}</div>
-      <div class="lab-stage" id="labStage"></div>
-      <div class="results" id="labResults"></div>`,
-      `<button class="btn leaf wide" data-go ${st.labReady ? '' : 'disabled'}>다 해 봤어요</button>`);
+      <div class="lab-grid">
+        <div><div class="lab-stage" id="labStage"></div><div class="sub lab-msg" id="labMsg"></div></div>
+        <div class="results" id="labResults"></div>
+      </div>`,
+      `<span id="labAct"></span><button class="btn leaf" data-go ${st.labReady ? '' : 'disabled'}>다 해 봤어요</button>`);
     const resEl = $('#labResults', this.el);
     const draw = () => {
-      resEl.innerHTML = st.results.map((r, j) => `<div class="result"><div class="no">${j + 1}</div><div>${r.art || ''}<div class="rt">${esc(r.text)}</div></div></div>`).join('');
+      resEl.innerHTML = st.results.length
+        ? st.results.map((r, j) => `<div class="result"><div class="no">${j + 1}</div><div>${r.art || ''}<div class="rt">${esc(r.text)}</div></div></div>`).join('')
+        : '<div class="results-empty">해 본 결과가 여기에 차례로 쌓여요</div>';
     };
     draw();
     const api = {
       result: r => { st.results.push(r); draw(); Sfx.ok(); Learn.log({ type: 'observe', concept: a.concept, activity: a.id, value: r.key || r.text }); const last = resEl.lastElementChild; if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
       ready: () => { st.labReady = true; const b = $('[data-go]', this.el); if (b) b.disabled = false; },
       say: t => Voice.say(t),
+      msg: t => { const m = $('#labMsg', this.el); if (m) m.textContent = t; },
+      /* 실험 버튼은 화면 아래 줄에 둬요 (그림과 겹치지 않고 늘 보이게) */
+      action: (label, fn, cls = 'sun') => {
+        const box = $('#labAct', this.el); box.innerHTML = `<button class="btn ${cls}" data-lab-act>${esc(label)}</button>`;
+        const b = $('[data-lab-act]', box); b.onclick = fn;
+        return { label: t => { b.textContent = t; }, disable: v => { b.disabled = !!v; } };
+      },
       results: () => st.results,
     };
     a.lab.mount($('#labStage', this.el), api);

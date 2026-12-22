@@ -44,7 +44,7 @@ svg { display: block; width: 100%; height: auto; }
 }
 .bottom {
   flex: 0 0 auto; display: flex; gap: 14px; justify-content: center; align-items: center;
-  padding: 12px 16px calc(env(safe-area-inset-bottom) + 14px);
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 20px);
   background: linear-gradient(to top, var(--bg) 70%, rgba(255, 247, 232, 0));
 }
 .wrap { max-width: 980px; margin: 0 auto; }
@@ -125,7 +125,18 @@ svg { display: block; width: 100%; height: auto; }
 .dots i.on { background: var(--sun); }
 .dots i.done { background: var(--leaf); }
 .lab-stage { background: #fff; border-radius: var(--r); border: 3px solid var(--line); padding: 10px; touch-action: none; }
-.lab-stage svg { width: 100%; height: auto; max-height: 50vh; }
+.lab-stage svg { width: 100%; height: auto; max-height: 52vh; }
+.lab-msg { margin-top: 8px; min-height: 1.4em; }
+.lab-grid { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 10px; }
+.results-empty { border: 3px dashed var(--line); border-radius: 20px; padding: 16px; text-align: center; color: var(--ink2); font-size: var(--fs-sm); }
+[data-step=lab] .q { font-size: var(--fs); margin: 0 0 4px; }
+/* 가로 태블릿·노트북: 실험 그림 왼쪽, 결과 오른쪽 (스크롤 없이 비교) */
+@media (min-width: 820px) and (min-aspect-ratio: 5/4) {
+  .lab-grid { grid-template-columns: minmax(0, 2.3fr) minmax(230px, 1fr); align-items: start; }
+  .lab-stage svg { max-height: calc(100dvh - 330px); }
+  .lab-grid .results { max-height: calc(100dvh - 290px); overflow-y: auto; padding-right: 4px; }
+  [data-step=lab] .wrap { max-width: 1200px; }
+}
 .results { display: flex; flex-direction: column; gap: 10px; }
 .result {
   display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center;
@@ -133,6 +144,7 @@ svg { display: block; width: 100%; height: auto; }
 }
 .result .no { width: 44px; height: 44px; border-radius: 50%; background: var(--sun); color: #3a2a00; display: flex; align-items: center; justify-content: center; }
 .result .rt { font-size: var(--fs-sm); }
+.result svg { max-width: 100%; }
 .result svg { max-height: 90px; width: auto; }
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }

@@ -127,19 +127,17 @@
       mount(el, api) {
         let slot = 0, on = false;
         const tried = new Set();
-        el.innerHTML = `<div id="shScene"></div>
-          <div style="display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px">
-            <button class="btn sun" data-light>불 켜기</button>
-            <span class="sub" id="shMsg">손전등 자리: 1번</span>
-          </div>`;
-        const host = $('#shScene', el), msg = $('#shMsg', el), btn = $('[data-light]', el);
+        el.innerHTML = `<div id="shScene"></div>`;
+        const host = $('#shScene', el);
+        const btn = api.action('불 켜기', () => toggle());
+        const msg = { t: '', set textContent(t) { this.t = t; api.msg(t); }, get textContent() { return this.t; } };
         const draw = () => {
           host.innerHTML = scene(SLOTS[slot], on, { id: 'lab' });
           const svg = $('svg', host);
           $$('.slot', svg).forEach(g => { g.style.cursor = 'pointer'; g.addEventListener('pointerup', () => move(+g.dataset.slot)); });
-          const lamp = $('.lamp', svg); lamp.style.cursor = 'grab';
+          const lamp = $('.lamp', svg); lamp.style.cursor = 'grab'; lamp.style.touchAction = 'none';
           lamp.addEventListener('pointerdown', e => startDrag(e, svg));
-          btn.textContent = on ? '불 끄기' : '불 켜기';
+          btn.label(on ? '불 끄기' : '불 켜기');
         };
         const move = i => {
           if (i === slot) return;
@@ -157,7 +155,7 @@
           const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); const i = near(toX(ev)); slot = -1; move(i); };
           addEventListener('pointermove', mv); addEventListener('pointerup', up);
         };
-        btn.onclick = () => {
+        const toggle = () => {
           if (on) { on = false; draw(); return; }
           on = true; draw();
           if (tried.has(slot)) { msg.textContent = '이미 해 본 자리예요. 다른 자리로 옮겨 봐요.'; api.say(msg.textContent); return; }
@@ -165,10 +163,11 @@
           const x = SLOTS[slot];
           api.result({ key: 'slot' + (slot + 1), text: `손전등 ${slot + 1}번 자리: 그림자 키 ${cells(x)}칸`, art: mini(x) });
           const t = [...tried];
-          if (t.length >= 2 && Math.max(...t) - Math.min(...t) >= 2) { api.ready(); msg.textContent = '아래에 쌓인 결과를 비교해 봐요.'; }
+          if (t.length >= 2 && Math.max(...t) - Math.min(...t) >= 2) { api.ready(); msg.textContent = '쌓인 결과를 비교해 봐요.'; }
           else msg.textContent = t.length === 1 ? '이번엔 다른 자리로 옮겨서 해 봐요.' : '조금 더 멀리 떨어진 자리도 해 봐요.';
           api.say(msg.textContent);
         };
+        api.msg('손전등 자리: 1번');
         draw();
       },
     },
