@@ -90,6 +90,13 @@ svg { display: block; width: 100%; height: auto; }
 }
 .choice svg { width: 100%; max-height: 28vh; height: auto; }
 .choice .lab { font-size: var(--fs); text-align: center; }
+/* 폰 세로: 보기를 가로로 눕혀 세 개가 한 화면에 */
+@media (max-width: 600px) {
+  .choices { grid-template-columns: 1fr; gap: 12px; }
+  .choice { flex-direction: row; min-height: 0; padding: 8px 14px; gap: 14px; }
+  .choice svg { width: 46%; max-height: 18vh; flex: 0 0 auto; }
+  .choice .lab { flex: 1; }
+}
 .choice.sel { border-color: var(--sky); background: #eef6ff; }
 .choice.right { border-color: var(--leaf); background: #ebf9f1; }
 .choice.wrong { border-color: #d9cfc0; opacity: .55; }
