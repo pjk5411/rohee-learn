@@ -4,6 +4,7 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
   .replace(/<link[^>]+fonts[^>]*>/g, '')
+  .replace(/<script src="content[/]activities[/][^"]+"><[/]script>\n?/g, '')
   .replace('<!-- 탐구 활동: 하나씩 추가 -->', '<script src="tests/sample-activity.js"></script>');
 const errors = [];
 const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
