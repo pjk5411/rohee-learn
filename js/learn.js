@@ -6,6 +6,8 @@
 const SUBJECTS = { math: { name: '오늘의 수학' }, science: { name: '오늘의 궁금증' } };
 const subjectOf = a => a.subject || 'science';
 const STAGES = ['아직', '경험함', '설명함', '적용함', '다시 확인됨'];
+/* 아이 화면에 보이는 말 */
+const KID_STAGES = ['아직 안 했어요', '해 봤어요', '내 말로 설명했어요', '새 문제도 풀었어요', '오래 기억해요'];
 const REVIEW_GAPS = [3, 7, 21];
 
 const Learn = {

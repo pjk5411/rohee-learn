@@ -219,7 +219,7 @@ const Engine = {
     const stars = Array.from({ length: st.stars }, () => `<span style="display:inline-block;width:64px">${Icon.star(true)}</span>`).join('');
     this.shell(`${esc(a.title)} 탐구를 마쳤어요!`, `
       <div class="center">${stars}</div>
-      <div class="card center"><div class="sub">지금 내 이해 단계</div><div style="font-size:var(--fs-big)">${STAGES[m.stage]}</div>
+      <div class="card center"><div class="sub">지금 나는</div><div style="font-size:var(--fs-big)">${KID_STAGES[m.stage]}</div>
       ${m.reviewAt ? `<div class="sub">${fmtDate(m.reviewAt)}에 다시 만나요</div>` : ''}</div>`,
       `<button class="btn sun wide" data-go>처음으로</button>`);
     Sfx.star();

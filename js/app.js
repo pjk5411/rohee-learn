@@ -84,7 +84,7 @@ const App = {
     const tiles = [
       ...due.map(a => `<button class="card tile review" data-review="${a.id}"><span class="ic">${Icon.review}</span><span class="tx">다시 만나요<small>${esc(a.title)}</small></span></button>`),
       `<a class="card tile" href="${PLAY_URL}" style="color:inherit;text-decoration:none"><span class="ic">${Icon.island}</span><span class="tx">놀이섬<small>게임으로 연습해요</small></span></a>`,
-      ...done.map(a => `<button class="card tile" data-start="${a.id}"><span class="ic">${Icon.play}</span><span class="tx">${esc(a.title)}<small>다시 해 보기 · ${STAGES[Learn.m(a.concept).stage]}</small></span></button>`),
+      ...done.map(a => `<button class="card tile" data-start="${a.id}"><span class="ic">${Icon.play}</span><span class="tx">${esc(a.title)}<small>다시 해 보기 · ${KID_STAGES[Learn.m(a.concept).stage]}</small></span></button>`),
     ].join('');
     this.el.innerHTML = `
       <div class="screen">

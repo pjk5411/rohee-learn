@@ -108,6 +108,12 @@
       <polygon points="${starPts(100, 60, kind === 'same' ? 34 : 24)}" fill="#2b2a33"/>${deco}</svg>`;
   };
 
+  /* 새 상황 그림: 불은 끈 채로, 별 인형을 벽 쪽으로 옮기는 화살표만 (그림자 크기 단서 없음) */
+  const movedArt = () => scene(SLOTS[1], false, { id: 't' }).replace('</svg>', `
+      <g opacity=".9"><path d="M${STAR_X - 10} ${CY - 70} H${WALL_X - 40}" stroke="#ffb020" stroke-width="10" stroke-linecap="round"/>
+      <polygon points="${WALL_X - 20},${CY - 70} ${WALL_X - 48},${CY - 88} ${WALL_X - 48},${CY - 52}" fill="#ffb020"/>
+      <polygon points="${starPts(WALL_X - 60, CY, R, 0.62)}" fill="none" stroke="#ffc83d" stroke-width="3" stroke-dasharray="6 6"/></g></svg>`);
+
   registerActivity({
     id: 'shadow', concept: 'light-straight', title: '그림자 놀이', tags: ['그림자', '빛', '손전등', '어두'],
     hook: {
@@ -188,6 +194,7 @@
     },
     transfer: {
       q: '이번엔 손전등은 그대로 두고, 별 인형을 벽 쪽으로 옮겼어요. 그림자는 어떻게 될까요?',
+      art: movedArt,
       answer: 'small',
       choices: [
         { id: 'big', label: '커져요', art: () => arrowArt('big') },
@@ -199,6 +206,7 @@
     },
     home: {
       q: '집에서 진짜 그림자를 만들어 봐요',
+      art: () => scene(SLOTS[2], true, { id: 'home' }),
       steps: [
         '방을 조금 어둡게 하고, 벽 앞에 인형이나 장난감을 세워요.',
         '손전등을 켜고 장난감 쪽으로 천천히 가까이 가져가 봐요.',
